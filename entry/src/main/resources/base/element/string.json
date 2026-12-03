@@ -6,15 +6,11 @@
     },
     {
       "name": "EntryAbility_desc",
-      "value": "description"
+      "value": "个人文件整理工具"
     },
     {
       "name": "EntryAbility_label",
       "value": "MangaBridges"
-    },
-    {
-      "name": "media_read_reason",
-      "value": "用于访问媒体库中的本地漫画文件"
     }
   ]
 }

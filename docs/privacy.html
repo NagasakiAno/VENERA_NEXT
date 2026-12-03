@@ -33,11 +33,11 @@
   <div class="header">
     <div class="logo"><img src="./logo.png" alt="MangaBridges"></div>
     <h1>MangaBridges</h1>
-    <div class="meta">隐私政策 · 最后更新 2026年12月01日</div>
+    <div class="meta">隐私政策 · 最后更新：2026年12月03日</div>
   </div>
   <div class="card">
 <h1>隐私政策</h1>
-<p><strong>最后更新：2026年12月01日</strong><br>Bundle ID：com.venera.next</p>
+<p><strong>最后更新：2026年12月03日</strong><br>Bundle ID：com.venera.next</p>
 
 <h3>1. 引言</h3>
 <p>MangaBridges（以下简称"本应用"）是一款个人开发、个人使用的本地文件管理工具，用于在用户本人设备上整理和查看本地已保存的文件。</p>
@@ -69,12 +69,14 @@
 <p>仅在用户主动使用系统分享能力时，会通过鸿蒙系统的分布式能力向附近设备发送用户选定的内容，此过程由系统完成，本应用不参与数据传输。</p>
 
 <h3>5. 应用权限说明</h3>
+<p>本应用仅申请以下三项系统权限：</p>
 <ul>
-<li><strong>网络访问</strong>：用于系统能力调用，本应用不主动发起对外请求</li>
-<li><strong>本地文件读取</strong>：用于导入和查看用户本人选择的文件</li>
-<li><strong>系统分享</strong>：仅在用户主动触发时使用</li>
+<li><strong>网络访问（INTERNET）</strong>：用于系统能力调用，本应用不主动发起对外请求，不向任何服务器传输数据</li>
+<li><strong>网络状态（GET_NETWORK_INFO）</strong>：用于判断当前网络可用性以优化加载行为，不收集网络信息</li>
+<li><strong>振动（VIBRATE）</strong>：用于交互反馈，不涉及任何数据</li>
 </ul>
-<p>上述权限均在用户主动操作时调用，不涉及个人信息收集。</p>
+<p><strong>本应用不申请读取媒体库、相册、通讯录、位置、相机、麦克风等任何敏感权限。</strong></p>
+<p>导入与导出文件时，使用系统提供的文件选择器（DocumentViewPicker），由用户主动选择具体文件，应用仅获得该文件的临时访问权限，用完即失效。</p>
 
 <h3>6. 第三方服务</h3>
 <p>本应用<strong>未集成任何第三方 SDK</strong>，不含第三方统计、广告、推送、埋点类组件。</p>
