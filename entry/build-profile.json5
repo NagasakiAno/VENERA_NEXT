@@ -5,6 +5,14 @@
       "path": "./src/main/cpp/CMakeLists.txt",
       "arguments": "",
       "cppFlags": "",
+      /*
+       * 只打真机 ABI（arm64-v8a）。
+       *
+       * 应用市场分发的华为设备均为 arm64，上架包不需要 x86_64。
+       * 若需在 DevEco 本地模拟器（x86_64）上调试，临时把
+       * "x86_64" 加进本数组即可，调试完记得移除 —— 否则上架包会
+       * 多带约 1.4MB 的无用动态库。
+       */
       "abiFilters": [
         "arm64-v8a"
       ]

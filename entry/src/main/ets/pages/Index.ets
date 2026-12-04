@@ -507,7 +507,6 @@ struct Index {
              * 原来写死 40vp，在挖孔屏（如 Pura 80 Pro+）上不够，会压住顶部文字。
              */
             .padding({ top: this.safeTopVp })
-            .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
       
             // 搜索覆盖层: 不参与上面的状态栏下移, 以便顶栏材质铺满到屏幕顶端
             if (this.showSearch) {

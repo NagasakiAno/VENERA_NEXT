@@ -195,6 +195,8 @@ export struct CategoriesPage {
           .layoutWeight(1).textAlign(TextAlign.Center)
       }
       .width('100%').height(52 + safeTopVp()).padding({ top: safeTopVp(), left: SPACE_3, right: SPACE_3 })
+      .backgroundColor(BG)
+      .zIndex(1)
 
       if (this.loading) {
         Column({ space: 10 }) {

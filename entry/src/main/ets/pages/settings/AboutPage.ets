@@ -42,6 +42,8 @@ export struct AboutPage {
         Row().width(36)
       }
       .width('100%').height(52 + safeTopVp()).padding({ top: safeTopVp(), left: SPACE_3, right: SPACE_3 })
+      .backgroundColor(BG)
+      .zIndex(1)
 
       Scroll() {
         Column({ space: 16 }) {

@@ -7,7 +7,6 @@
  */
 import { promptAction, router, ChipGroup, ChipGroupItemOptions, ChipSize, uiMaterial } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { safeTopVp } from '../../utils/Breakpoints';
 import { ExplorePageInfo } from '../../model/sources/ComicSourceMeta';
 import { exploreService, ExploreBatch, ExploreComic, ExplorePart } from '../../services/ExploreService';
 import { PRIMARY, GRAY_100, GRAY_700, GRAY_900,
@@ -23,7 +22,7 @@ const TAG = 'DiscoveryPage';
  */
 const TITLE_ROW_H = 56;
 const TAB_ROW_H = 48;
-/** 内容高度(不含安全区)，实际高度 = 本值 + safeTopVp() */
+/** 标题栏内容高度（安全区由 Index 内容层的 padding 统一处理，此处不再叠加） */
 const TITLE_CONTENT_H = TITLE_ROW_H + TAB_ROW_H;
 
 @Component
@@ -348,8 +347,18 @@ export struct DiscoveryPage {
       .width('100%').alignItems(VerticalAlign.Center)
     }
     .width('100%')
-    .height(TITLE_CONTENT_H + safeTopVp())
-    .padding({ top: safeTopVp(), left: SPACE_3, right: SPACE_3, bottom: SPACE_2 })
+    /*
+     * ⚠️ 这里不能再叠加 safeTopVp()。
+     *
+     * DiscoveryPage 挂在 Index 的内容层里，那一层已经有
+     * .padding({ top: this.safeTopVp }) 把整块推下来了。
+     * 标题栏再加一次就是双份避让 —— 表现是发现页顶部空出一大片。
+     *
+     * 高度保持纯内容高；expandSafeArea 只让材质条向上铺满状态栏区域，
+     * 不影响内容布局位置。
+     */
+    .height(TITLE_CONTENT_H)
+    .padding({ left: SPACE_3, right: SPACE_3, bottom: SPACE_2 })
     .justifyContent(FlexAlign.Center)
     // 让材质条延伸到状态栏/挖孔等系统区域, 横屏时右侧不会被截断
     .expandSafeArea([SafeAreaType.SYSTEM])
@@ -414,7 +423,7 @@ export struct DiscoveryPage {
     }
     .scrollBar(BarState.Off)
     .align(Alignment.Top)
-    .contentStartOffset(TITLE_CONTENT_H + safeTopVp())
+    .contentStartOffset(TITLE_CONTENT_H)
     .width('100%').layoutWeight(1)
     .padding({ left: SPACE_3, right: SPACE_3 })
     .onReachEnd(() => {
@@ -448,7 +457,7 @@ export struct DiscoveryPage {
       .hideBackButton(true)
       .hideToolBar(true)
       .mode(NavigationMode.Stack)
-      .title({ builder: this.discoveryTitleBar, height: TITLE_CONTENT_H + safeTopVp() }, {
+      .title({ builder: this.discoveryTitleBar, height: TITLE_CONTENT_H }, {
         barStyle: BarStyle.STACK,
         systemMaterial: new uiMaterial.ImmersiveMaterial({})
       })

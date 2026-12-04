@@ -308,6 +308,8 @@ export struct CategoryComicsPage {
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
       }
       .width('100%').height(52 + safeTopVp()).padding({ top: safeTopVp(), left: SPACE_3, right: SPACE_3 })
+      .backgroundColor(BG)
+      .zIndex(1)
 
       if (this.groups.length > 0) {
         this.optionBar()

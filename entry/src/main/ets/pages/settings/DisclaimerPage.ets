@@ -29,6 +29,12 @@ export struct DisclaimerPage {
         Row().width(36)
       }
       .width('100%').height(52 + safeTopVp()).padding({ top: safeTopVp(), left: SPACE_3, right: SPACE_3 })
+      /*
+       * 顶栏必须有不透明底色：否则下方 Scroll 滚上来的正文会从标题后面透出，
+       * 造成「文字重叠」的观感（审核截图中出现过）。
+       */
+      .backgroundColor(BG)
+      .zIndex(1)
 
       // 声明正文
       Scroll() {

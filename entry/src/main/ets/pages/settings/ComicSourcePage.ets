@@ -459,6 +459,8 @@ export struct ComicSourcePage {
             .textAlign(TextAlign.Center)
         }
         .width('100%').height(52 + safeTopVp()).padding({ top: safeTopVp(), left: SPACE_3, right: SPACE_3 })
+      .backgroundColor(BG)
+      .zIndex(1)
 
         // 安装操作栏
         Column() {
