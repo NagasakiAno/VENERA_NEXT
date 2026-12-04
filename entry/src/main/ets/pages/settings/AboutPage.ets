@@ -4,6 +4,7 @@
  */
 import { router } from '@kit.ArkUI';
 import { bundleManager } from '@kit.AbilityKit';
+import { safeTopVp } from '../../utils/Breakpoints';
 import { GRAY_900, GRAY_500, BG, CARD, FS_TITLE, FS_BODY, FS_SMALL,
   SPACE_3, SPACE_4, RADIUS_LG, PRIMARY, MUTED_FG } from '../../utils/Design';
 import { DISCLAIMER_TITLE, DISCLAIMER_TEXT } from '../../utils/DisclaimerContent';
@@ -40,7 +41,7 @@ export struct AboutPage {
 
         Row().width(36)
       }
-      .width('100%').height(52).padding({ left: SPACE_3, right: SPACE_3 })
+      .width('100%').height(52 + safeTopVp()).padding({ top: safeTopVp(), left: SPACE_3, right: SPACE_3 })
 
       Scroll() {
         Column({ space: 16 }) {

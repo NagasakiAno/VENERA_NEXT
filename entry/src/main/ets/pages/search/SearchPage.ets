@@ -9,6 +9,7 @@
  */
 import { promptAction, ChipGroup, ChipGroupItemOptions, ChipSize, uiMaterial } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { safeTopVp } from '../../utils/Breakpoints';
 import { ComicSourceMeta, SearchOptionDef } from '../../model/sources/ComicSourceMeta';
 import { searchService, SourceSearchResult } from '../../services/SearchService';
 import { comicDetailService } from '../../services/ComicDetailService';
@@ -33,8 +34,11 @@ const ID_PREVIEW_DEBOUNCE_MS = 350;
 const SEARCH_ROW_H = 48;
 const TITLE_CONTENT_H = 96;
 /** 顶部系统安全区(与 Index 页面原有的避让量一致) */
-const SAFE_TOP = 40;
-const TITLE_BAR_H = SAFE_TOP + TITLE_CONTENT_H;
+
+/** 标题栏总高 = 内容高 + 系统安全区（动态取值） */
+function TITLE_BAR_H(): number {
+  return TITLE_CONTENT_H + safeTopVp();
+}
 
 /** 去掉桥层叠加的 Error 前缀, 只留可读原因 */
 function briefError(msg: string): string {
@@ -750,8 +754,8 @@ export struct SearchPage {
       .justifyContent(FlexAlign.Center)
     }
     .width('100%')
-    .height(TITLE_BAR_H)
-    .padding({ top: SAFE_TOP })
+    .height(TITLE_BAR_H())
+    .padding({ top: safeTopVp() })
     // 材质条铺到屏幕顶端与左右安全区
     .expandSafeArea([SafeAreaType.SYSTEM])
   }
@@ -830,7 +834,7 @@ export struct SearchPage {
     }
     .width('100%')
     .padding({ left: SPACE_3, right: SPACE_3, bottom: SPACE_2 })
-    .margin({ top: TITLE_BAR_H + SPACE_2 })
+    .margin({ top: TITLE_BAR_H() + SPACE_2 })
     .transition(TransitionEffect.move(TransitionEdge.TOP)
       .animation({ duration: 260, curve: Curve.EaseOut }))
   }
@@ -870,7 +874,7 @@ export struct SearchPage {
       }
       .scrollBar(BarState.Off)
       .align(Alignment.Top)
-      .contentStartOffset(TITLE_BAR_H)
+      .contentStartOffset(TITLE_BAR_H())
       .width('100%').layoutWeight(1)
       .padding({ left: SPACE_3, right: SPACE_3 })
     } else {
@@ -911,7 +915,7 @@ export struct SearchPage {
       }
       .scrollBar(BarState.Off)
       .align(Alignment.Top)
-      .contentStartOffset(TITLE_BAR_H)
+      .contentStartOffset(TITLE_BAR_H())
       .width('100%').layoutWeight(1)
       .padding({ left: SPACE_3, right: SPACE_3 })
       .onReachEnd(() => {
@@ -933,7 +937,7 @@ export struct SearchPage {
       .hideBackButton(true)
       .hideToolBar(true)
       .mode(NavigationMode.Stack)
-      .title({ builder: this.searchTitleBar, height: TITLE_BAR_H }, {
+      .title({ builder: this.searchTitleBar, height: TITLE_BAR_H() }, {
         barStyle: BarStyle.STACK,
         systemMaterial: new uiMaterial.ImmersiveMaterial({})
       })

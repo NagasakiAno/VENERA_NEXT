@@ -8,6 +8,7 @@ import { promptAction, router } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { ComicSourceMeta, CategoryPart, CategoryItem } from '../../model/sources/ComicSourceMeta';
 import { categoryService } from '../../services/CategoryService';
+import { safeTopVp } from '../../utils/Breakpoints';
 import { PRIMARY, GRAY_100, GRAY_900, CARD, BG, MUTED_FG, ERROR,
   RADIUS_MD, RADIUS_LG, SPACE_2, SPACE_3, SPACE_4,
   FS_TITLE, FS_SECTION, FS_CAPTION, FS_SMALL } from '../../utils/Design';
@@ -193,7 +194,7 @@ export struct CategoriesPage {
         Text('分类').fontSize(FS_TITLE).fontWeight(FontWeight.Bold).fontColor(GRAY_900)
           .layoutWeight(1).textAlign(TextAlign.Center)
       }
-      .width('100%').height(52).padding({ left: SPACE_3, right: SPACE_3 })
+      .width('100%').height(52 + safeTopVp()).padding({ top: safeTopVp(), left: SPACE_3, right: SPACE_3 })
 
       if (this.loading) {
         Column({ space: 10 }) {

@@ -10,6 +10,7 @@ import { categoryService, CategoryBatch } from '../../services/CategoryService';
 import { searchService, SourceSearchResult } from '../../services/SearchService';
 import { ExploreComic } from '../../services/ExploreService';
 import { ComicDetailSheet } from '../comic/ComicDetailSheet';
+import { safeTopVp } from '../../utils/Breakpoints';
 import { PRIMARY, GRAY_100, GRAY_900, CARD, BG, MUTED_FG, ERROR, RADIUS_MD,
   SPACE_2, SPACE_3, SPACE_4, FS_TITLE, FS_SMALL } from '../../utils/Design';
 
@@ -306,7 +307,7 @@ export struct CategoryComicsPage {
           .layoutWeight(1).textAlign(TextAlign.Center)
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
       }
-      .width('100%').height(52).padding({ left: SPACE_3, right: SPACE_3 })
+      .width('100%').height(52 + safeTopVp()).padding({ top: safeTopVp(), left: SPACE_3, right: SPACE_3 })
 
       if (this.groups.length > 0) {
         this.optionBar()

@@ -16,6 +16,7 @@ import { comicSourceManager } from '../../model/ComicSource';
 import { jsSourceManager, InstallResult } from '../../services/JsSourceManager';
 import { jsSourceRepo, RepoSourceEntry } from '../../services/JsSourceRepo';
 import { appSettings } from '../../model/AppSettings';
+import { safeTopVp } from '../../utils/Breakpoints';
 import { PRIMARY, PRIMARY_50, GRAY_500, GRAY_900, GRAY_100, CARD, BG,
   MUTED_FG, ERROR, SUCCESS, RADIUS_MD, RADIUS_LG, SPACE_2, SPACE_3, SPACE_4,
   FS_TITLE, FS_SECTION, FS_CAPTION, FS_SMALL } from '../../utils/Design';
@@ -457,7 +458,7 @@ export struct ComicSourcePage {
           Text('漫画源').fontSize(FS_TITLE).fontWeight(FontWeight.Bold).fontColor(GRAY_900).layoutWeight(1)
             .textAlign(TextAlign.Center)
         }
-        .width('100%').height(52).padding({ left: SPACE_3, right: SPACE_3 })
+        .width('100%').height(52 + safeTopVp()).padding({ top: safeTopVp(), left: SPACE_3, right: SPACE_3 })
 
         // 安装操作栏
         Column() {
@@ -563,7 +564,7 @@ export struct ComicSourcePage {
             .width(48).height(36).justifyContent(FlexAlign.Center)
             .onClick(() => { this.saveApiDoc(); })
           }
-          .width('100%').height(52).padding({ left: SPACE_3, right: SPACE_3 })
+          .width('100%').height(52 + safeTopVp()).padding({ top: safeTopVp(), left: SPACE_3, right: SPACE_3 })
 
           Scroll() {
             Text(SOURCE_API_DOC)

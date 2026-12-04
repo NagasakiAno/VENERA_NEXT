@@ -20,6 +20,26 @@ export const WIDTH_BP: string = 'widthBp';
 /** 是否 PC(2in1) 设备 */
 export const IS_PC: string = 'isPc';
 
+/**
+ * 顶部安全区（状态栏 / 挖孔）高度，单位 vp。
+ *
+ * 应用以 setWindowLayoutFullScreen(true) 全屏运行，页面从物理顶端 y=0 开始绘制，
+ * 状态栏和挖孔会直接压住内容。这里存 EntryAbility 读到的真实高度，
+ * 各页面用 safeTopVp() 取值做避让。
+ */
+export const SAFE_TOP_VP: string = 'safeTopVp';
+/** 底部安全区（导航条 / 手势条）高度，单位 vp。 */
+export const SAFE_BOTTOM_VP: string = 'safeBottomVp';
+
+/**
+ * 兜底值。
+ *
+ * 顶部 40 是历史上手工写死的值，在绝大多数直板机上够用；
+ * 底部 28 是华为审核明确要求的最小避让值（小于 28vp 会被判未适配导航条）。
+ */
+export const SAFE_TOP_FALLBACK: number = 40;
+export const SAFE_BOTTOM_FALLBACK: number = 28;
+
 /** 初始化默认手机形态 */
 export function initBreakpoints(): void {
   AppStorage.setOrCreate<number>(WIN_WVP, 390);
@@ -28,6 +48,8 @@ export function initBreakpoints(): void {
   AppStorage.setOrCreate<string>(WIDTH_BP, 'md');
   AppStorage.setOrCreate<boolean>(IS_WIDE, false);
   AppStorage.setOrCreate<boolean>(IS_PC, isPcDevice());
+  AppStorage.setOrCreate<number>(SAFE_TOP_VP, SAFE_TOP_FALLBACK);
+  AppStorage.setOrCreate<number>(SAFE_BOTTOM_VP, SAFE_BOTTOM_FALLBACK);
 }
 
 /** 是否 PC(2in1) 设备 */
@@ -86,4 +108,34 @@ export function isWide(): boolean {
 /** 快速读宽度断点 */
 export function widthBp(): string {
   return AppStorage.get<string>(WIDTH_BP) ?? 'md';
+}
+
+/**
+ * 写入顶部安全区高度（vp）。
+ *
+ * ⚠️ 读到 0 时不写入 —— 系统在窗口刚创建时可能返回 0，
+ * 若照写会导致整个界面顶到屏幕上沿（历史上踩过）。
+ */
+export function updateSafeTop(vp: number): void {
+  const v = Number.isFinite(vp) ? vp : 0;
+  if (v > 0) AppStorage.setOrCreate<number>(SAFE_TOP_VP, Math.round(v));
+}
+
+/** 写入底部安全区高度（vp）。同样忽略 0。 */
+export function updateSafeBottom(vp: number): void {
+  const v = Number.isFinite(vp) ? vp : 0;
+  // 审核要求底部避让 ≥ 28vp，系统给的值更小时按 28 兜底
+  if (v > 0) AppStorage.setOrCreate<number>(SAFE_BOTTOM_VP, Math.max(28, Math.round(v)));
+}
+
+/** 读顶部安全区（vp），读不到时用兜底值。 */
+export function safeTopVp(): number {
+  const v = AppStorage.get<number>(SAFE_TOP_VP);
+  return typeof v === 'number' && v > 0 ? v : SAFE_TOP_FALLBACK;
+}
+
+/** 读底部安全区（vp），读不到时用兜底值。 */
+export function safeBottomVp(): number {
+  const v = AppStorage.get<number>(SAFE_BOTTOM_VP);
+  return typeof v === 'number' && v > 0 ? v : SAFE_BOTTOM_FALLBACK;
 }

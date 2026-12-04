@@ -7,6 +7,7 @@
  */
 import { promptAction, router, ChipGroup, ChipGroupItemOptions, ChipSize, uiMaterial } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { safeTopVp } from '../../utils/Breakpoints';
 import { ExplorePageInfo } from '../../model/sources/ComicSourceMeta';
 import { exploreService, ExploreBatch, ExploreComic, ExplorePart } from '../../services/ExploreService';
 import { PRIMARY, GRAY_100, GRAY_700, GRAY_900,
@@ -22,7 +23,8 @@ const TAG = 'DiscoveryPage';
  */
 const TITLE_ROW_H = 56;
 const TAB_ROW_H = 48;
-const TITLE_BAR_H = TITLE_ROW_H + TAB_ROW_H;
+/** 内容高度(不含安全区)，实际高度 = 本值 + safeTopVp() */
+const TITLE_CONTENT_H = TITLE_ROW_H + TAB_ROW_H;
 
 @Component
 export struct DiscoveryPage {
@@ -346,8 +348,8 @@ export struct DiscoveryPage {
       .width('100%').alignItems(VerticalAlign.Center)
     }
     .width('100%')
-    .height(TITLE_BAR_H)
-    .padding({ left: SPACE_3, right: SPACE_3, bottom: SPACE_2 })
+    .height(TITLE_CONTENT_H + safeTopVp())
+    .padding({ top: safeTopVp(), left: SPACE_3, right: SPACE_3, bottom: SPACE_2 })
     .justifyContent(FlexAlign.Center)
     // 让材质条延伸到状态栏/挖孔等系统区域, 横屏时右侧不会被截断
     .expandSafeArea([SafeAreaType.SYSTEM])
@@ -412,7 +414,7 @@ export struct DiscoveryPage {
     }
     .scrollBar(BarState.Off)
     .align(Alignment.Top)
-    .contentStartOffset(TITLE_BAR_H)
+    .contentStartOffset(TITLE_CONTENT_H + safeTopVp())
     .width('100%').layoutWeight(1)
     .padding({ left: SPACE_3, right: SPACE_3 })
     .onReachEnd(() => {
@@ -446,7 +448,7 @@ export struct DiscoveryPage {
       .hideBackButton(true)
       .hideToolBar(true)
       .mode(NavigationMode.Stack)
-      .title({ builder: this.discoveryTitleBar, height: TITLE_BAR_H }, {
+      .title({ builder: this.discoveryTitleBar, height: TITLE_CONTENT_H + safeTopVp() }, {
         barStyle: BarStyle.STACK,
         systemMaterial: new uiMaterial.ImmersiveMaterial({})
       })

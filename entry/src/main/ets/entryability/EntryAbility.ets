@@ -26,7 +26,7 @@ import { diskCacheManager } from '../utils/DiskCacheManager';
 import { comicDetailCache } from '../services/ComicDetailCache';
 import { downloadQueueStore } from '../model/DownloadQueueStore';
 import { shareService } from '../services/ShareService';
-import { initBreakpoints, setFoldStatus, updateWindowSize } from '../utils/Breakpoints';
+import { initBreakpoints, setFoldStatus, updateWindowSize, updateSafeTop, updateSafeBottom } from '../utils/Breakpoints';
 import { appSettings } from '../model/AppSettings';
 import { downloadedChapterStore } from '../model/DownloadedChapterStore';
 
@@ -57,6 +57,48 @@ export default class EntryAbility extends UIAbility {
   }
 
   private foldCallback: (status: display.FoldStatus) => void = () => {};
+
+  /**
+   * 读取系统安全区并写入 AppStorage。
+   *
+   * 应用全屏运行（setWindowLayoutFullScreen(true)），页面从 y=0 开始，
+   * 状态栏 / 挖孔 / 导航条会直接盖住内容。这里把真实高度交给各页面使用。
+   *
+   * 顶部取 TYPE_SYSTEM 与 TYPE_CUTOUT 的较大值 —— 挖孔屏的挖孔区域
+   * 可能比状态栏更高，只读 SYSTEM 会漏。
+   * 底部取 TYPE_NAVIGATION_INDICATOR（手势条）。
+   */
+  private syncSafeArea(win: window.Window): void {
+    try {
+      const density = this.currentDensity();
+      let topPx = 0;
+      try {
+        const sys = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
+        if (sys && sys.topRect) topPx = sys.topRect.height;
+      } catch (e) {
+        // 部分设备不支持，忽略
+      }
+      try {
+        const cut = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT);
+        if (cut && cut.topRect && cut.topRect.height > topPx) topPx = cut.topRect.height;
+      } catch (e) {
+        // 无挖孔设备，忽略
+      }
+      let bottomPx = 0;
+      try {
+        const nav = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR);
+        if (nav && nav.bottomRect) bottomPx = nav.bottomRect.height;
+      } catch (e) {
+        // 忽略
+      }
+      updateSafeTop(topPx / density);
+      updateSafeBottom(bottomPx / density);
+      hilog.info(DOMAIN, TAG, '安全区: 顶 %{public}svp 底 %{public}svp',
+        String(Math.round(topPx / density)), String(Math.round(bottomPx / density)));
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, '读取安全区失败: %{public}s', JSON.stringify(e));
+    }
+  }
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     try {
@@ -277,6 +319,8 @@ export default class EntryAbility extends UIAbility {
     } catch (e) {
       hilog.error(DOMAIN, 'testTag', 'set window fullscreen fail %{public}s', JSON.stringify(e));
     }
+    // 全屏之后才能读到正确的安全区数值
+    this.syncSafeArea(mainWin);
 
     mainWin.on('windowSizeChange', (size: window.Size) => {
       const density = this.currentDensity();

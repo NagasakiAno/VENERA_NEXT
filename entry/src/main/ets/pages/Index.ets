@@ -18,7 +18,7 @@ import { ShelfItem, ShelfSourceType } from '../model/ShelfItem';
 import { ReaderChapter } from '../model/ReaderModel';
 import { ensureBookData } from '../utils/FileImporter';
 import { PRIMARY, GRAY_500, GRAY_900, CARD, BG, FS_SMALL, RADIUS_LG, GRAY_100 } from '../utils/Design';
-import { IS_WIDE, WIDTH_BP, WIN_WVP, WIN_HVP, IS_PC } from '../utils/Breakpoints';
+import { SAFE_TOP_VP, SAFE_BOTTOM_VP, IS_WIDE, WIDTH_BP, WIN_WVP, WIN_HVP, IS_PC } from '../utils/Breakpoints';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { comicSourceManager } from '../model/ComicSource';
@@ -31,6 +31,10 @@ struct Index {
   @StorageProp(WIN_WVP) winWvp: number = 390;
   @StorageProp(WIN_HVP) winHvp: number = 844;
   @StorageProp(IS_PC) isPc: boolean = false;
+  /** 顶部安全区(vp)：状态栏/挖孔高度，全屏模式下用于下移内容 */
+  @StorageProp(SAFE_TOP_VP) safeTopVp: number = 40;
+  /** 底部安全区(vp)：导航条/手势条高度 */
+  @StorageProp(SAFE_BOTTOM_VP) safeBottomVp: number = 28;
   @StorageProp(WIDTH_BP) widthBp: string = 'md';
   @State currentIndex: number = 0;
   private tabs: string[] = ['书架', '发现', '设置'];
@@ -265,7 +269,14 @@ struct Index {
     .onChange((index: number) => { this.currentIndex = index; })
     // 底部悬浮 + 沉浸光感材质
     .barFloatingStyle({
-      barBottomMargin: 12,
+      /*
+       * 底部悬浮页签的抬升量。
+       *
+       * 原来写死 12vp —— 这在直板机上会压进导航条/手势条，
+       * 华为审核明确要求底部控件抬高避让「不小于 28vp」。
+       * 这里取系统真实值，且硬性不低于 28vp。
+       */
+      barBottomMargin: Math.max(28, this.safeBottomVp),
       gradientMask: { maskColor: '#66F1F3F5', maskHeight: 48 },
       systemMaterialEffect: {
         materialType: hdsMaterial.MaterialType.IMMERSIVE,
@@ -491,7 +502,11 @@ struct Index {
               }
             }
             .width('100%').height('100%')
-            .padding({ top: 40 })
+            /*
+             * 全屏模式下页面从 y=0 开始，这里用系统读到的真实状态栏/挖孔高度下移。
+             * 原来写死 40vp，在挖孔屏（如 Pura 80 Pro+）上不够，会压住顶部文字。
+             */
+            .padding({ top: this.safeTopVp })
             .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
       
             // 搜索覆盖层: 不参与上面的状态栏下移, 以便顶栏材质铺满到屏幕顶端

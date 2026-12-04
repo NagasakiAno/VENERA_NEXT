@@ -9,6 +9,7 @@ import { comicSourceManager } from '../../model/ComicSource';
 import { ComicSourceMeta, SettingDef } from '../../model/sources/ComicSourceMeta';
 import { sourceDataStore } from '../../services/SourceDataStore';
 import { jsRuntime } from '../../runtime/JsRuntime';
+import { safeTopVp } from '../../utils/Breakpoints';
 import { PRIMARY, PRIMARY_50, GRAY_100, GRAY_500, GRAY_900, CARD, BG,
   MUTED_FG, ERROR, SUCCESS, RADIUS_MD, RADIUS_LG, SPACE_2, SPACE_3, SPACE_4,
   FS_TITLE, FS_SECTION, FS_BODY, FS_CAPTION, FS_SMALL } from '../../utils/Design';
@@ -461,7 +462,7 @@ export struct SourceDetailPage {
           }
           .alignItems(HorizontalAlign.Center).layoutWeight(1)
         }
-        .width('100%').height(60).padding({ left: SPACE_3, right: SPACE_3 })
+        .width('100%').height(60 + safeTopVp()).padding({ top: safeTopVp(), left: SPACE_3, right: SPACE_3 })
 
         Scroll() {
           Column() {
